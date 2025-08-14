@@ -95,3 +95,11 @@
 .star-icon-selected {
     color: #FFD700; /* Gold for selected stars */
 }
+
+.upcoming-events img {
+    transition: transform 0.2s ease;
+    cursor: pointer;
+}
+.upcoming-events img:hover {
+    transform: scale(1.02);
+}

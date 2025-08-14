@@ -15,7 +15,7 @@
                     {% endif %}
                 </div>
                 <div class="card-body">
-                    <form method="post" id="event-form">
+                    <form method="post" enctype="multipart/form-data" id="event-form">
                         {% csrf_token %}
                         {% if form.errors %}
                             <div class="alert alert-danger">
@@ -66,11 +66,24 @@
 
 {% block extra_js %}
 <script>
+    // Auto-calculate duration in minutes
     document.getElementById('event-form').addEventListener('submit', function(e) {
         const hours = document.getElementById('hours').value;
         const minutes = document.getElementById('minutes').value;
         const totalMinutes = (parseInt(hours) || 0) * 60 + (parseInt(minutes) || 0);
         document.getElementById('duration').value = totalMinutes;
+    });
+
+    // Auto-fill start_time from date
+    document.addEventListener("DOMContentLoaded", function() {
+        const dateInput = document.getElementById("id_date");  // Django usually names it id_<fieldname>
+        const startTimeInput = document.getElementById("id_start_time");
+
+        if (dateInput && startTimeInput) {
+            dateInput.addEventListener("change", function() {
+                startTimeInput.value = dateInput.value;
+            });
+        }
     });
 </script>
 {% endblock %}

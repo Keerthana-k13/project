@@ -21,6 +21,7 @@ from .forms import UserRegistrationForm, UserProfileForm, EventFeedbackForm, Mes
 
 import openai
 from django.conf import settings
+from django.utils import timezone
 
 def generate_ai_summary_real(event, feedback):
     openai.api_key = settings.OPENAI_API_KEY
@@ -119,7 +120,8 @@ def home(request):
     all_events = Event.objects.order_by('date')
     events = [event for event in all_events if event.status == 'upcoming'][:6]
     categories = Category.objects.all()
-    return render(request, 'events/home.html', {'events': events, 'categories': categories})
+    upcoming_events = Event.objects.filter(date__gte=timezone.now(), poster__isnull=False).order_by('date')
+    return render(request, 'events/home.html', {'events': events, 'categories': categories, 'upcoming_events': upcoming_events})
 
 class EventListView(LoginRequiredMixin, ListView):
     model = Event
@@ -448,7 +450,7 @@ def event_create(request):
         return redirect('home')
 
     if request.method == 'POST':
-        form = EventForm(request.POST)
+        form = EventForm(request.POST, request.FILES)
         if form.is_valid():
             event = form.save(commit=False)
             event.organizer = request.user
@@ -468,7 +470,7 @@ def event_update(request, pk):
         return redirect('home')
 
     if request.method == 'POST':
-        form = EventForm(request.POST, instance=event)
+        form = EventForm(request.POST, request.FILES, instance=event)
         if form.is_valid():
             form.save()
             messages.success(request, 'Event updated successfully!')

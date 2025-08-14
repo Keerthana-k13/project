@@ -42,6 +42,7 @@ class Event(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     start_time = models.DateTimeField()
     duration = models.IntegerField(help_text="Duration in minutes", default=60)
+    poster = models.ImageField(upload_to='posters/', blank=True, null=True)  
 
     def __str__(self):
         return self.title
